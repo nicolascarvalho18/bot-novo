@@ -1,0 +1,5 @@
+# Ignore arquivos temporários e venv
+__pycache__/
+*.pyc
+venv/
+.env

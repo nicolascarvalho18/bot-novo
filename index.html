@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Chat Atendimento IA</title>
+</head>
+<body>
+  <h1>Atendimento com IA</h1>
+
+  <div id="chat" style="min-height:300px; border:1px solid #ccc; padding:10px; margin-bottom:10px;"></div>
+
+  <input id="pergunta" placeholder="Digite sua pergunta..." style="width:70%;">
+  <button onclick="enviar()">Enviar</button>
+  <button onclick="limpar()">Limpar Chat</button>
+
+  <script>
+    const chat = document.getElementById("chat");
+
+    function adicionarMensagem(texto) {
+      const p = document.createElement("p");
+      p.textContent = texto;
+      chat.appendChild(p);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function enviar() {
+      const input = document.getElementById("pergunta");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      adicionarMensagem("Você: " + texto);
+      input.value = "";
+
+      try {
+        const res = await fetch("/perguntar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto })
+        });
+
+        if (!res.ok) {
+          adicionarMensagem("Erro ao conectar à API.");
+          return;
+        }
+
+        const data = await res.json();
+        adicionarMensagem("Intenção: " + data.intencao);
+        adicionarMensagem("IA: " + data.resposta);
+      } catch (err) {
+        adicionarMensagem("Erro ao conectar à API.");
+        console.error(err);
+      }
+    }
+
+    function limpar() {
+      chat.innerHTML = "";
+    }
+  </script>
+</body>
+</html>
